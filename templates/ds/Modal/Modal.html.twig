@@ -1,0 +1,62 @@
+{% set prefix = prefix|default('') ? prefix ~ '-' : '' %}
+{% set title = title|default('') %}
+{% set width = width|default('tw:max-w-2xl') %}
+{% set header = (header|default(true)) in [true, 'true', '1', 1] %}
+{% set closeButton = (closeButton|default(false)) in [true, 'true', '1', 1] %}
+{% set identifier = identifier|default(null) %}
+{% set turboFormRedirect = (turboFormRedirect|default(true)) in [true, 'true', '1', 1] %}
+{% set turboFrameReload = turboFrameReload|default('') %}
+{% set submitButton = submitButton|default('Valider') %}
+
+<div
+    {{ stimulus_target('components/modal', 'modal') }}
+    class="modal fade"
+    id="{{ prefix }}modal"
+    tabindex="-1"
+    aria-labelledby="{{ prefix }}modal-label"
+    aria-hidden="true"
+    {% if identifier %}data-modal-id="{{ identifier }}"{% endif %}
+>
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable {{ width }}">
+        <div class="modal-content tw:border-0 tw:rounded-xl tw:shadow-2xl tw:overflow-hidden">
+            {% if header %}
+                <div class="modal-header tw:flex tw:items-center tw:justify-start tw:border-0 tw:border-b tw:border-default-medium tw:px-6 tw:pt-5 tw:pb-4">
+                    <h2 class="modal-title tw:flex-1 tw:text-left tw:font-semibold tw:text-base tw:m-0" id="{{ prefix }}modal-label">
+                        {{ title }}
+                    </h2>
+                    {% if closeButton %}
+                        <button
+                            type="button"
+                            class="modal-close-button tw:flex tw:items-center tw:justify-center tw:w-8 tw:h-8 tw:ml-3 tw:shrink-0 tw:rounded-full tw:text-body-subtle tw:hover:bg-neutral-tertiary tw:hover:text-heading tw:transition-colors"
+                            aria-label="Fermer"
+                            {{ stimulus_action('components/modal', 'hideModal') }}
+                        >
+                            <twig:Common:Icon name="x" class="tw:w-4 tw:h-4" style="" />
+                        </button>
+                    {% endif %}
+                </div>
+            {% endif %}
+            <twig:Common:Loader left="20px" right="20px" />
+            <turbo-frame
+                {{ stimulus_target('components/modal', 'frame') }}
+                id="{{ prefix }}modal-body-frame"
+                loading="lazy"
+                class="tw:flex tw:flex-col tw:flex-1 tw:min-h-0 tw:overflow-hidden"
+                {% if identifier %}data-modal-id="{{ identifier }}"{% endif %}
+                {% if turboFormRedirect %}data-turbo-form-redirect="true"{% endif %}
+                {% if turboFrameReload != '' %}data-turbo-frame-reload="{{ turboFrameReload }}"{% endif %}
+            >
+                <div class="modal-body tw:px-6 tw:py-5 tw:overflow-y-auto tw:min-h-0">
+                    <div class="tw:flex tw:flex-col tw:gap-2 tw:animate-pulse" aria-hidden="true">
+                        <div class="tw:h-4 tw:w-1/3 tw:rounded tw:bg-neutral-tertiary"></div>
+                        <div class="tw:h-3 tw:w-2/3 tw:rounded tw:bg-neutral-tertiary tw:mt-2"></div>
+                        <div class="tw:h-3 tw:w-1/2 tw:rounded tw:bg-neutral-tertiary"></div>
+                    </div>
+                </div>
+                <div class="modal-footer tw:flex tw:items-center tw:justify-end tw:gap-2 tw:border-t tw:border-default-medium tw:px-6 tw:py-3 tw:bg-neutral-secondary">
+                    <twig:Ds:Button label="{{ submitButton }}" variant="primary" disabled="true" />
+                </div>
+            </turbo-frame>
+        </div>
+    </div>
+</div>

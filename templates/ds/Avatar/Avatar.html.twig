@@ -1,0 +1,49 @@
+{# Avatar — initiales (couche de base) + photo optionnelle avec fallback 404
+   (`image-fallback` masque l'img cassée → initiales réapparaissent).
+   `href` rend le tout cliquable avec le voile brand + icône dossier au survol. #}
+{% set initials = initials|default('AB') %}
+{% set size = size|default('sm') %} {# @options sm, lg #}
+{% set muted = (muted|default(false)) in [true, 'true', '1', 1] %}
+{% set photo = photo|default(null) %}
+{% set href = href|default(null) %}
+{% set overlayTitle = overlayTitle|default('Ouvrir le dossier') %}
+
+{% set dims = size == 'lg' ? 'tw:w-12 tw:h-12 tw:lg:w-14 tw:lg:h-14' : 'tw:w-12 tw:h-12' %}
+{% set txt = size == 'lg' ? 'tw:text-xs tw:lg:text-base' : 'tw:text-xs' %}
+{% set radius = 'tw:rounded-full' %}
+{% set rootClasses = 'tw:relative tw:block ' ~ dims ~ ' tw:flex-shrink-0 ' ~ radius ~ ' tw:overflow-hidden' %}
+
+{% if href %}
+  <a href="{{ href }}"
+     title="{{ overlayTitle }}"
+     aria-label="{{ overlayTitle }}"
+     {{ attributes is defined ? attributes.without('class') }}
+     class="tw:group/photo {{ rootClasses }} {{ attributes is defined ? attributes.render('class') }}"
+  >
+{% else %}
+  <div {{ attributes is defined ? attributes.without('class') }} class="{{ rootClasses }} {{ attributes is defined ? attributes.render('class') }}">
+{% endif %}
+
+  <div class="tw:absolute tw:inset-0 tw:flex tw:items-center tw:justify-center {{ txt }} tw:font-semibold
+              {{ muted ? 'tw:bg-neutral-tertiary tw:text-body-subtle' : 'tw:text-heading/80' }}"
+       {% if not muted %}style="background-color: {{ initials_color(initials) }}"{% endif %}>
+    {{ initials }}
+  </div>
+  {% if photo %}
+    <img src="{{ photo }}" alt="{{ initials }}"
+         {{ stimulus_controller('image-fallback') }}
+         data-action="error->image-fallback#hide"
+         class="tw:absolute tw:inset-0 {{ dims }} {{ radius }} tw:object-cover {{ muted ? 'tw:grayscale' : '' }}"
+    >
+  {% endif %}
+  {% if href %}
+    <span class="tw:absolute tw:inset-0 tw:flex tw:items-center tw:justify-center tw:bg-brand tw:text-white tw:opacity-0 tw:transition-opacity tw:duration-100 tw:group-hover/photo:opacity-100">
+      <twig:Common:Icon name="folder-open" class="tw:w-4 tw:h-4" strokeWidth="2"/>
+    </span>
+  {% endif %}
+
+{% if href %}
+  </a>
+{% else %}
+  </div>
+{% endif %}

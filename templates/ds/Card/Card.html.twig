@@ -1,0 +1,50 @@
+{% set type = type|default('filled') %} {# @options filled, elevated, outlined #}
+{% set headline = headline|default(null) %}
+{% set subhead = subhead|default(null) %}
+{% set showFooter = (showFooter|default(false)) in [true, 'true', '1', 1] %}
+
+{% set card = html_cva(
+    base: 'tw:flex tw:flex-col tw:gap-4 tw:rounded-xl tw:p-6',
+    variants: {
+        type: {
+            filled: 'tw:bg-neutral-tertiary',
+            elevated: 'tw:bg-neutral-primary tw:shadow-md',
+            outlined: 'tw:bg-neutral-primary tw:border tw:border-default-medium',
+        },
+    },
+    default_variant: {
+        type: 'filled',
+    },
+) %}
+
+<div
+    {{ attributes is defined ? attributes.without('class') }}
+    class="{{ card.apply({type: type}, attributes is defined ? attributes.render('class')) }}"
+>
+    {% block header %}
+        {% if headline is not null %}
+            <header class="tw:flex tw:flex-col tw:gap-1">
+                <h2 class="tw:text-base tw:font-medium tw:text-heading tw:m-0">{{ headline }}</h2>
+                {% if subhead is not null %}
+                    <p class="tw:text-sm tw:text-body tw:m-0">{{ subhead }}</p>
+                {% endif %}
+            </header>
+        {% endif %}
+    {% endblock %}
+
+    <div class="tw:flex-1 tw:text-sm tw:text-body">
+        {% block content %}
+            <p class="tw:m-0">Contenu de la card.</p>
+        {% endblock %}
+    </div>
+
+    {% if showFooter or block('footer')|trim is not empty %}
+        <div class="tw:flex tw:justify-end tw:pt-4 tw:border-t tw:border-default-medium">
+            {% block footer %}
+                {% if showFooter %}
+                    <twig:Ds:Button variant="primary" size="small" label="Action" />
+                {% endif %}
+            {% endblock %}
+        </div>
+    {% endif %}
+</div>

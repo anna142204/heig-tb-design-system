@@ -1,0 +1,100 @@
+{% set type = type|default('columns') %} {# @options columns, calendar #}
+{% set label = label|default(null) %}
+{% set labelHelpText = labelHelpText|default(null) %}
+{% set helperText = helperText|default(null) %}
+{% set placeholder = placeholder|default('jj.mm.aaaa') %}
+{% set name = name|default(null) %}
+{% set value = value|default(null) %} {# format dd.mm.yyyy #}
+{% set required = (required|default(false)) in [true, 'true', '1', 1] %}
+{% set disabled = (disabled|default(false)) in [true, 'true', '1', 1] %}
+{% set inputId = id|default('date-picker-' ~ random(99999)) %}
+{% set width = width|default('tw:w-full tw:max-w-35') %}
+{% set weekdayNames = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'] %}
+
+{#
+  Two rendering modes for one component, both rendered entirely client-side —
+  Twig only outputs the empty shell (see assets/controllers/date-picker_controller.ts):
+    - columns  → static 3×3 grid (day/month/year × prev/current/next), per
+      Figma's flex-wrap spec — not a scrollable wheel
+    - calendar → month grid with prev/next navigation
+
+  Self-contained: `date-picker` owns open/close itself (outside click, escape,
+  auto-close when a <button> inside the panel is clicked). Nav buttons carry
+  `data-date-picker-keep-open` so browsing months doesn't close the panel.
+#}
+<div
+    {{ stimulus_controller('date-picker', {
+        type: type,
+        value: value|default(''),
+    }) }}
+    class="tw:relative tw:inline-block{{ attributes is defined ? ' ' ~ attributes.render('class') }}"
+>
+    <twig:Ds:Input
+        :label="label"
+        :labelHelpText="labelHelpText"
+        :helperText="helperText"
+        placeholder="{{ placeholder }}"
+        iconLeft="calendar"
+        :id="inputId"
+        :name="name"
+        :value="value"
+        :required="required"
+        :disabled="disabled"
+        readonly
+        autocomplete="off"
+        data-action="click->date-picker#toggle"
+        data-date-picker-target="input"
+        class="{{ width }}"
+    />
+
+    {% if type == 'calendar' %}
+        <twig:Ds:DropdownPanel width="tw:w-72" align="tw:left-0 tw:mt-2" data-date-picker-target="panel">
+            <div class="tw:flex tw:flex-col tw:gap-4 tw:items-center tw:p-4">
+                <div class="tw:flex tw:items-center tw:justify-between tw:w-full">
+                    <twig:Ds:IconButton
+                        icon="chevron-left"
+                        variant="ghost"
+                        label="Mois précédent"
+                        data-action="date-picker#prevMonth"
+                        data-date-picker-keep-open
+                    />
+
+                    <span class="tw:flex-1 tw:text-sm tw:font-semibold tw:text-heading tw:text-center" data-date-picker-target="monthLabel"></span>
+
+                    <twig:Ds:IconButton
+                        icon="chevron-right"
+                        variant="ghost"
+                        label="Mois suivant"
+                        data-action="date-picker#nextMonth"
+                        data-date-picker-keep-open
+                    />
+                </div>
+
+                <div class="tw:flex tw:flex-col tw:gap-2.5 tw:items-start">
+                    <div class="tw:grid tw:grid-cols-7 tw:w-63">
+                        {% for w in weekdayNames %}
+                            <span class="tw:text-xs tw:font-semibold tw:text-body tw:text-center">{{ w }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <div class="tw:grid tw:grid-cols-7 tw:w-63" data-date-picker-target="grid"></div>
+                </div>
+
+                <div class="tw:flex tw:gap-2.5 tw:w-full">
+                    <twig:Ds:Button label="Effacer" variant="tertiary" size="xs" class="tw:flex-1" data-action="date-picker#clear" />
+                    <twig:Ds:Button label="Aujourd'hui" variant="primary" size="xs" class="tw:flex-1" data-action="date-picker#today" />
+                </div>
+            </div>
+        </twig:Ds:DropdownPanel>
+    {% else %}
+        <twig:Ds:DropdownPanel width="tw:w-64" align="tw:left-0 tw:mt-2" data-date-picker-target="panel">
+            <div class="tw:flex tw:flex-col tw:gap-4 tw:items-center tw:px-5 tw:pt-4 tw:pb-5">
+                <span class="tw:text-sm tw:font-semibold tw:text-heading tw:text-center">{{ label|default('Sélectionner une date') }}</span>
+
+                <div class="tw:flex tw:flex-wrap tw:items-start tw:content-start tw:gap-1.5 tw:w-full tw:touch-none" data-date-picker-target="grid"></div>
+
+                <twig:Ds:Button label="Effacer" variant="tertiary" size="small" class="tw:w-full" data-action="date-picker#clear" />
+            </div>
+        </twig:Ds:DropdownPanel>
+    {% endif %}
+</div>

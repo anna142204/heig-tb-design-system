@@ -1,0 +1,69 @@
+{# Underline nav tabs (Figma "Nav tabs", node 48:1397), adapted to stretch and
+   fill the available width — each tab takes an equal share (`tw:flex-1`),
+   text centered.
+   Props: items = list<{key, label, icon (optional)}> · active = key of the
+   initially selected tab (defaults to the first item) · ariaLabel = label on
+   the tablist (defaults to "Onglets", override for something more specific) ·
+   uid = stable id prefix — pass one explicitly when the component lives
+   inside a LiveComponent so ids/aria-controls don't churn on every morph.
+
+   This renders the tab strip (with its own bottom margin, so panel content
+   never needs its own top spacing) plus the panel content only. Pass it as
+   the default block, one wrapper per tab, each carrying `data-tab` +
+   `data-tabs-target="panel"` + `id="{{ uid }}-panel-<key>"`, starting
+   `tw:hidden` unless it's the active one (so it's in the DOM upfront,
+   switching is pure client-side show/hide). Wrap the block in your own div
+   for scroll if needed — e.g. `tw:flex-1 tw:overflow-y-auto` for a panel area
+   that scrolls independently of the tab strip:
+
+     <twig:Ds:Tabs :items="items" active="home" uid="account">
+       <div id="account-panel-home" data-tab="home" data-tabs-target="panel">Home content</div>
+       <div id="account-panel-settings" data-tab="settings" data-tabs-target="panel" class="tw:hidden">Settings content</div>
+     </twig:Ds:Tabs>
+
+   See assets/controllers/tabs_controller.ts for why this is a custom
+   controller rather than Flowbite's own tabs JS. #}
+{% set items = items|default([
+    {key: 'home', label: 'Home', icon: 'house'},
+    {key: 'settings', label: 'Settings', icon: 'gear'},
+    {key: 'account', label: 'My account', icon: 'user'},
+    {key: 'support', label: 'Support', icon: 'phone'},
+]) %}
+{% set active = active|default(items[0].key|default(null)) %}
+{% set uid = uid|default('tabs-' ~ random(99999)) %}
+{% set ariaLabel = ariaLabel|default('Onglets') %}
+
+<div
+    {{ attributes is defined ? attributes.without('class') }}
+    class="tw:w-full{{ attributes is defined ? ' ' ~ attributes.render('class') }}"
+    {{ stimulus_controller('tabs', {active: active}, controllerClasses: {
+        active: 'tw:border-brand tw:text-brand',
+        inactive: 'tw:border-transparent tw:text-body-subtle',
+    }) }}
+>
+    <div class="tw:flex tw:items-center tw:overflow-x-auto tw:border-b tw:border-default-medium tw:shrink-0 tw:mb-4" role="tablist" aria-label="{{ ariaLabel }}">
+        {% for item in items %}
+            {% set isActive = item.key == active %}
+            <button
+                type="button"
+                role="tab"
+                id="{{ uid }}-tab-{{ item.key }}"
+                aria-controls="{{ uid }}-panel-{{ item.key }}"
+                aria-selected="{{ isActive ? 'true' : 'false' }}"
+                tabindex="{{ isActive ? '0' : '-1' }}"
+                data-tab="{{ item.key }}"
+                data-tabs-target="tab"
+                data-action="tabs#select"
+                data-tabs-tab-param="{{ item.key }}"
+                class="tw:flex-1 tw:inline-flex tw:items-center tw:justify-center tw:gap-1.5 tw:px-3 tw:py-2 tw:text-sm tw:font-medium tw:whitespace-nowrap tw:cursor-pointer tw:transition-colors tw:border-b-2 {{ isActive ? 'tw:border-brand tw:text-brand' : 'tw:border-transparent tw:text-body-subtle tw:hover:text-heading tw:hover:border-default-medium' }}"
+            >
+                {% if item.icon|default(null) %}
+                    <twig:Common:Icon name="{{ item.icon }}" class="tw:w-4 tw:h-4" style=""/>
+                {% endif %}
+                <span>{{ item.label }}</span>
+            </button>
+        {% endfor %}
+    </div>
+
+    {% block content %}{% endblock %}
+</div>

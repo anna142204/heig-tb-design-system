@@ -1,0 +1,113 @@
+{% set currentPage = currentPage|default(1) %}
+{% set totalPages = totalPages|default(1) %}
+{% set pageSize = pageSize|default(10) %}
+{% set pageSizeOptions = pageSizeOptions|default([10, 25, 50, 100]) %}
+{% set pageAction = pageAction|default('setPage') %}
+{% set pageSizeAction = pageSizeAction|default('setPageSize') %}
+
+{% set pageSizeItems = [] %}
+{% for size in pageSizeOptions %}
+    {% set pageSizeItems = pageSizeItems|merge([{
+        label: size ~ ' par page',
+        liveAction: pageSizeAction,
+        liveActionParams: {size: size},
+        active: pageSize == size,
+    }]) %}
+{% endfor %}
+
+{# Current ± 1, flanked by First/Previous/Next/Last — same window as the legacy nav, just restyled. #}
+{% set hasPrev = currentPage > 1 %}
+{% set hasNext = currentPage < totalPages %}
+{% set btn1Page = currentPage > 1 ? currentPage - 1 : 1 %}
+{% set btn2Page = currentPage > 1 ? currentPage : (2 <= totalPages ? 2 : null) %}
+{% set btn3Page = currentPage > 1 ? (currentPage + 1 <= totalPages ? currentPage + 1 : null) : (3 <= totalPages ? 3 : null) %}
+
+{% set pillCls = 'tw:flex tw:items-center tw:justify-center tw:text-body tw:bg-neutral-secondary tw:border tw:border-default-medium tw:hover:bg-neutral-tertiary tw:hover:text-heading tw:shadow-xs tw:font-medium tw:text-sm tw:w-9 tw:h-9 tw:focus:outline-none tw:focus-visible:ring-2 tw:focus-visible:ring-brand-medium tw:cursor-pointer' %}
+{% set pillActiveCls = 'tw:flex tw:items-center tw:justify-center tw:text-fg-brand tw:bg-neutral-tertiary tw:box-border tw:border tw:border-default-medium tw:font-medium tw:text-sm tw:w-9 tw:h-9 tw:focus:outline-none tw:cursor-default' %}
+{% set navBtnCls = 'tw:flex tw:items-center tw:justify-center tw:text-body tw:bg-neutral-secondary tw:border tw:border-default-medium tw:hover:bg-neutral-tertiary tw:hover:text-heading tw:shadow-xs tw:w-9 tw:h-9 tw:focus:outline-none tw:focus-visible:ring-2 tw:focus-visible:ring-brand-medium tw:cursor-pointer' %}
+{% set navBtnDisabledCls = 'tw:flex tw:items-center tw:justify-center tw:text-body-subtle tw:bg-neutral-secondary tw:border tw:border-default-medium tw:w-9 tw:h-9 tw:cursor-not-allowed' %}
+
+<nav {{ attributes is defined ? attributes.without('class') }} aria-label="Pagination" class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-4{{ attributes is defined ? ' ' ~ attributes.render('class') }}">
+
+    <twig:Ds:DropdownMenu
+        label="{{ pageSize }} par page"
+        variant="tertiary"
+        size="small"
+        :items="pageSizeItems"
+        class="tw:shrink-0"
+    />
+
+    <ul class="tw:list-none tw:m-0 tw:p-0 tw:flex tw:-space-x-px tw:text-sm tw:overflow-x-auto tw:max-w-full">
+        <li>
+            {% if hasPrev %}
+                <button type="button" {{ live_action(pageAction, {page: 1}) }} class="{{ navBtnCls }} tw:rounded-s-lg" aria-label="Première page" title="Première page">
+                    <twig:Common:Icon name="chevrons-left" class="tw:w-3 tw:h-3" style="" />
+                </button>
+            {% else %}
+                <span class="{{ navBtnDisabledCls }} tw:rounded-s-lg" aria-disabled="true" aria-label="Première page" title="Première page">
+                    <twig:Common:Icon name="chevrons-left" class="tw:w-3 tw:h-3" style="" />
+                </span>
+            {% endif %}
+        </li>
+        <li>
+            {% if hasPrev %}
+                <button type="button" {{ live_action(pageAction, {page: currentPage - 1}) }} class="{{ navBtnCls }}" aria-label="Page précédente" title="Page précédente">
+                    <twig:Common:Icon name="chevron-left" class="tw:w-3 tw:h-3" style="" />
+                </button>
+            {% else %}
+                <span class="{{ navBtnDisabledCls }}" aria-disabled="true" aria-label="Page précédente" title="Page précédente">
+                    <twig:Common:Icon name="chevron-left" class="tw:w-3 tw:h-3" style="" />
+                </span>
+            {% endif %}
+        </li>
+
+        {% if btn3Page is null and currentPage > 2 %}
+            <li><button type="button" {{ live_action(pageAction, {page: currentPage - 2}) }} class="{{ pillCls }}">{{ currentPage - 2 }}</button></li>
+        {% endif %}
+
+        <li>
+            {% if currentPage == btn1Page %}
+                <span class="{{ pillActiveCls }}" aria-current="page">{{ btn1Page }}</span>
+            {% else %}
+                <button type="button" {{ live_action(pageAction, {page: btn1Page}) }} class="{{ pillCls }}">{{ btn1Page }}</button>
+            {% endif %}
+        </li>
+
+        {% if btn2Page is not null %}
+            <li>
+                {% if currentPage == btn2Page %}
+                    <span class="{{ pillActiveCls }}" aria-current="page">{{ btn2Page }}</span>
+                {% else %}
+                    <button type="button" {{ live_action(pageAction, {page: btn2Page}) }} class="{{ pillCls }}">{{ btn2Page }}</button>
+                {% endif %}
+            </li>
+        {% endif %}
+
+        {% if btn3Page is not null %}
+            <li><button type="button" {{ live_action(pageAction, {page: btn3Page}) }} class="{{ pillCls }}">{{ btn3Page }}</button></li>
+        {% endif %}
+
+        <li>
+            {% if hasNext %}
+                <button type="button" {{ live_action(pageAction, {page: currentPage + 1}) }} class="{{ navBtnCls }}" aria-label="Page suivante" title="Page suivante">
+                    <twig:Common:Icon name="chevron-right" class="tw:w-3 tw:h-3" style="" />
+                </button>
+            {% else %}
+                <span class="{{ navBtnDisabledCls }}" aria-disabled="true" aria-label="Page suivante" title="Page suivante">
+                    <twig:Common:Icon name="chevron-right" class="tw:w-3 tw:h-3" style="" />
+                </span>
+            {% endif %}
+        </li>
+        <li>
+            {% if hasNext %}
+                <button type="button" {{ live_action(pageAction, {page: totalPages}) }} class="{{ navBtnCls }} tw:rounded-e-lg" aria-label="Dernière page" title="Dernière page">
+                    <twig:Common:Icon name="chevrons-right" class="tw:w-3 tw:h-3" style="" />
+                </button>
+            {% else %}
+                <span class="{{ navBtnDisabledCls }} tw:rounded-e-lg" aria-disabled="true" aria-label="Dernière page" title="Dernière page">
+                    <twig:Common:Icon name="chevrons-right" class="tw:w-3 tw:h-3" style="" />
+                </span>
+            {% endif %}
+        </li>
+    </ul>
+</nav>

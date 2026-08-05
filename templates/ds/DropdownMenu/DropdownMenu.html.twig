@@ -1,0 +1,56 @@
+{% set label = label|default('Dropdown') %}
+{% set variant = variant|default('primary') %} {# @options primary, secondary, tertiary, danger, ghost #}
+{% set size = size|default('medium') %} {# @options small, medium, large #}
+{% set items = items|default([
+    {label: 'Dashboard', href: '#'},
+    {label: 'Settings', href: '#'},
+    {label: 'Earnings', href: '#'},
+    {label: 'Sign out', href: '#'},
+]) %}
+
+{% set itemClass = 'tw:inline-flex tw:items-center tw:w-full tw:px-3 tw:py-2 tw:hover:bg-neutral-tertiary tw:hover:text-heading tw:rounded-md tw:transition-colors' %}
+
+{#
+  Uses the `dropdown` Stimulus controller (not Flowbite's data-dropdown-toggle):
+  Flowbite's own JS keeps a DOM-id instance registry and skips re-init after a
+  Live Component morph, so its dropdowns silently stop opening after the first
+  re-render. `dropdown` is the project's LiveComponent-safe replacement (see
+  assets/controllers/dropdown_controller.ts).
+#}
+<div
+    {{ attributes is defined ? attributes.without('class') }}
+    class="tw:relative tw:inline-block{{ attributes is defined ? ' ' ~ attributes.render('class') }}"
+    {{ stimulus_controller('dropdown', {closeOnAction: true}) }}
+>
+    <twig:Ds:Button
+        :label="label"
+        variant="{{ variant }}"
+        size="{{ size }}"
+        iconRight="chevron-down"
+        aria-haspopup="true"
+        aria-expanded="false"
+        data-dropdown-target="trigger"
+        data-action="dropdown#toggle"
+    />
+
+    <twig:Ds:DropdownPanel width="tw:w-44" z="tw:z-30" data-dropdown-target="panel">
+        <ul class="tw:list-none tw:m-0 tw:p-2 tw:text-sm tw:text-body tw:font-medium" aria-label="{{ label }}">
+            {% for item in items %}
+                <li>
+                    {% if item.liveAction is defined %}
+                        <button
+                            type="button"
+                            {{ live_action(item.liveAction, item.liveActionParams|default({})) }}
+                            class="{{ itemClass }} tw:justify-between {{ item.active|default(false) ? 'tw:text-brand' : 'tw:text-body' }}"
+                        >
+                            <span>{{ item.label }}</span>
+                            {% if item.active|default(false) %}<twig:Common:Icon name="check" class="tw:w-3 tw:h-3 tw:text-brand" style="" />{% endif %}
+                        </button>
+                    {% else %}
+                        <a href="{{ item.href|default('#') }}" class="{{ itemClass }} tw:text-body">{{ item.label }}</a>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    </twig:Ds:DropdownPanel>
+</div>

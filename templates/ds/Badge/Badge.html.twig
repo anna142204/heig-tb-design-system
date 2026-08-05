@@ -1,0 +1,54 @@
+{% set color = color|default('brand') %} {# @options brand, neutral, success, warning, danger, info #}
+{% set size = size|default('medium') %} {# @options medium, small, pill #}
+{% set pill = (pill|default(false)) in [true, 'true', '1', 1] or size == 'pill' %}
+{% set icon = icon|default(null) %} {# @options null, clock, x, check, circle #}
+{% set dismissible = (dismissible|default(false)) in [true, 'true', '1', 1] %}
+{% set label = label|default('Badge') %}
+
+{% set badge = html_cva(
+    base: 'tw:inline-flex tw:items-center tw:gap-1 tw:border tw:text-xs tw:font-medium tw:leading-4',
+    variants: {
+        color: {
+            brand: 'tw:bg-brand-softer tw:border-brand-medium tw:text-fg-brand-strong',
+            neutral: 'tw:bg-neutral-secondary tw:border-default-medium tw:text-heading',
+            success: 'tw:bg-success-soft tw:border-success-subtle tw:text-fg-success-strong',
+            warning: 'tw:bg-warning-soft tw:border-warning-subtle tw:text-fg-warning',
+            danger: 'tw:bg-danger-soft tw:border-danger-subtle tw:text-fg-danger-strong',
+            info: 'tw:bg-info-soft tw:border-info-subtle tw:text-fg-info-strong',
+        },
+        size: {
+            medium: 'tw:px-5 tw:py-1 tw:rounded-md',
+            small: 'tw:px-1 tw:py-0.5 tw:rounded-md',
+            pill: 'tw:rounded-full tw:size-5 tw:p-0 tw:justify-center',
+        },
+    },
+    default_variant: {
+        color: 'brand',
+        size: 'medium',
+    },
+) %}
+
+<span
+    {{ attributes is defined ? attributes.without('class') }}
+    class="{{ badge.apply({color: color, size: pill ? 'pill' : size}, attributes is defined ? attributes.render('class')) }}"
+>
+    {% if not pill %}
+        {% if icon %}
+            <twig:Common:Icon name="{{ icon }}" class="tw:w-3 tw:h-3 tw:shrink-0" style="" />
+        {% endif %}
+    {% elseif icon %}
+        <twig:Common:Icon name="{{ icon }}" class="tw:w-3 tw:h-3" style="" />
+    {% endif %}
+
+    {% block content %}{% if label and not pill %}{{ label }}{% endif %}{% endblock %}
+
+    {% if dismissible and not pill %}
+        <button
+            type="button"
+            aria-label="Retirer"
+            class="tw:inline-flex tw:items-center tw:justify-center tw:size-3 tw:shrink-0 tw:opacity-60 tw:hover:opacity-100 tw:transition-opacity"
+        >
+            <twig:Common:Icon name="x" class="tw:w-2.5 tw:h-2.5" style="" />
+        </button>
+    {% endif %}
+</span>

@@ -1,0 +1,40 @@
+{# Floating hover/tap tooltip bubble — renders only the bubble, not the trigger.
+   Wrap the trigger + this component in a parent carrying `tw:relative
+   tw:group/tip` so `group-hover/tip:*` can reveal it on hover.
+
+   For touch support (no real `:hover`), also attach `stimulus_controller('tap-tooltip')`
+   on that same parent, give the trigger `data-tap-tooltip-target="trigger"
+   data-action="click->tap-tooltip#handleTap"` — the bubble already carries
+   `data-tap-tooltip-target="tooltip"`.
+
+   Props: text (plain string; use the default block instead for rich content)
+        · pos ('top' default | 'bottom') — which side of the trigger the bubble sits on
+        · align ('center' default | 'end') — horizontal anchor
+        · arrow (bool, default false) — pointer triangle facing the trigger #}
+{% set text = text|default(null) %}
+{% set pos = pos|default('top') %}
+{% set align = align|default('center') %}
+{% set arrow = (arrow|default(false)) in [true, 'true', '1', 1] %}
+
+{% set vertical = pos == 'bottom' ? 'tw:top-full tw:mt-1.5' : 'tw:bottom-full tw:mb-1.5' %}
+{% set horizontal = align == 'end' ? 'tw:right-0' : 'tw:left-1/2 tw:-translate-x-1/2' %}
+
+<span
+    data-tap-tooltip-target="tooltip"
+    {{ attributes is defined ? attributes.without('class') }}
+    class="tw:pointer-events-none tw:invisible tw:opacity-0 tw:absolute tw:z-50 {{ vertical }} {{ horizontal }} tw:px-2.5 tw:py-1.5 tw:bg-neutral-primary tw:text-heading tw:border tw:border-default-medium tw:rounded-lg tw:shadow-lg tw:w-max tw:max-w-xs tw:text-xs tw:transition-opacity tw:duration-75 tw:group-hover/tip:visible tw:group-hover/tip:opacity-100{{ attributes is defined ? ' ' ~ attributes.render('class') }}"
+>
+    {% block content %}{{ text }}{% endblock %}
+    {% if arrow %}
+        <span
+            class="tw:absolute {{ pos == 'bottom' ? 'tw:bottom-full' : 'tw:top-full' }} tw:left-1/2 tw:-translate-x-1/2 tw:w-0 tw:h-0"
+            style="border-left:6px solid transparent;border-right:6px solid transparent;{{ pos == 'bottom' ? 'border-bottom:6px solid var(--color-default-medium);' : 'border-top:6px solid var(--color-default-medium);' }}"
+            aria-hidden="true"
+        ></span>
+        <span
+            class="tw:absolute {{ pos == 'bottom' ? 'tw:bottom-full' : 'tw:top-full' }} tw:left-1/2 tw:-translate-x-1/2 tw:w-0 tw:h-0"
+            style="{{ pos == 'bottom' ? 'bottom:100%;margin-bottom:-1px;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:5px solid var(--color-neutral-primary);' : 'top:100%;margin-top:-1px;border-left:5px solid transparent;border-right:5px solid transparent;border-top:5px solid var(--color-neutral-primary);' }}"
+            aria-hidden="true"
+        ></span>
+    {% endif %}
+</span>

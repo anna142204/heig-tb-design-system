@@ -1,0 +1,82 @@
+{% set severity = severity|default('neutral') %} {# @options danger, warning, info, neutral #}
+{% set href = href|default(null) %}
+{% set icon = icon|default('pill') %}{# @options null, plus, check, x, trash, pen-to-square, lock, clock-arrow-up, utensils, pill, pill-bottle, skull, flag, file-text, droplet, allergie-autre, diabete-1, diabete-2 #}
+{% set iconBadge = iconBadge|default(null) %}
+{% set image = image|default(null) %}
+{% set details = details|default(null) %}
+{% set label = label|default(null) %}
+{% set items = items|default([]) %}
+{% if severity not in ['danger', 'warning', 'info', 'neutral'] %}{% set severity = 'neutral' %}{% endif %}
+
+{% set chip = html_cva(
+    base: 'tw:relative tw:inline-flex tw:items-center tw:justify-center tw:w-6 tw:h-6 tw:rounded-md tw:border',
+    variants: {
+        severity: {
+            danger: 'tw:bg-neutral-secondary tw:border-default-medium tw:text-danger',
+            warning: 'tw:bg-neutral-secondary tw:border-default-medium tw:text-warning',
+            info: 'tw:bg-neutral-secondary tw:border-default-medium tw:text-info',
+            neutral: 'tw:bg-neutral-secondary tw:border-default-medium tw:text-body-subtle',
+        },
+    },
+    default_variant: {severity: 'neutral'},
+) %}
+
+{% set dot = html_cva(
+    base: 'tw:inline-block tw:w-1.5 tw:h-1.5 tw:rounded-full tw:flex-shrink-0',
+    variants: {
+        severity: {
+            danger: 'tw:bg-danger',
+            warning: 'tw:bg-warning',
+            info: 'tw:bg-info',
+            neutral: 'tw:bg-body-subtle',
+        },
+    },
+    default_variant: {severity: 'neutral'},
+) %}
+
+{# Figma icons (filled glyphs with inner padding) need 20px; Lucide stroke icons use default 3.5 #}
+{% set figmaIcons = ['lock', 'clock-arrow-up', 'utensils', 'pill', 'pill-bottle', 'skull', 'flag', 'file-text', 'droplet', 'allergie-autre', 'diabete-1', 'diabete-2'] %}
+
+{# Tap on a device with no real `:hover` (touchscreen) reveals the tooltip
+   instead of navigating straight away — `tap-tooltip` intercepts the first
+   tap only (no-op on mouse, where hover already shows it before any click).
+   Second tap, or a tap elsewhere, proceeds/closes normally. #}
+<span class="tw:relative tw:inline-flex tw:group/tip" {{ stimulus_controller('tap-tooltip') }}>
+  <a {% if href %}href="{{ href }}"{% endif %} data-action="{{ (linkAction|default('') ~ ' click->tap-tooltip#handleTap')|trim }}" data-tap-tooltip-target="trigger" class="tw:inline-flex tw:items-center tw:flex-shrink-0">
+    {% if icon %}
+      <span class="{{ chip.apply({severity: severity}) }}">
+        {% if icon in figmaIcons %}
+          <twig:Common:Icon name="{{ icon }}" style="width:20px;height:20px" :strokeWidth="2"/>
+        {% else %}
+          <twig:Common:Icon name="{{ icon }}" class="tw:w-3.5 tw:h-3.5" style=""/>
+        {% endif %}
+        {% if iconBadge %}
+          <span class="tw:absolute tw:-bottom-1 tw:-right-1 tw:text-[8px] tw:font-bold tw:leading-none tw:px-0.5 tw:text-current">{{ iconBadge }}</span>
+        {% endif %}
+      </span>
+    {% elseif image %}
+      <img src="/images/{{ image }}" alt="{{ details }}" class="tw:w-6 tw:h-6 tw:max-w-none">
+    {% else %}
+      <span class="tw:text-[10px] tw:px-1 tw:rounded tw:bg-neutral-secondary tw:text-body-subtle">{{ details|slice(0, 3) }}</span>
+    {% endif %}
+  </a>
+
+  {# Hover reveals it on desktop (group-hover/tip) ; `tap-tooltip-open` (added
+     by the tap-tooltip controller) reveals it on first tap on touch devices. #}
+  <twig:Ds:Tooltip arrow="true">
+    <span class="tw:flex tw:items-center tw:gap-1.5 tw:font-semibold tw:leading-tight">
+      <span class="{{ dot.apply({severity: severity}) }}"></span>
+      <span>{{ label ?: details }}</span>
+    </span>
+    {% if items|length > 0 %}
+      <ul class="tw:mt-1.5 tw:space-y-0.5 tw:text-body/85 tw:font-normal tw:leading-snug">
+        {% for it in items %}
+         <li class="tw:flex tw:gap-1.5 tw:items-baseline">
+            <span class="tw:text-body-subtle">·</span>
+            <span>{{ it }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </twig:Ds:Tooltip>
+</span>

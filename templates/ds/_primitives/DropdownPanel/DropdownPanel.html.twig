@@ -1,0 +1,18 @@
+{# Chrome de panneau dropdown (carte, ombre, bord, py-1) — le contenu et les
+   cibles Stimulus restent côté appelant (passer p.ex. data-dropdown-target="panel"
+   en attribut).
+
+   Props: width (classe tw:w-*) · align (classes de positionnement)
+          · z (classe z-index) · header (libellé uppercase optionnel) #}
+{% set width = width|default('tw:w-56') %}
+{% set align = align|default('tw:left-0 tw:mt-1') %}
+{% set z = z|default('tw:z-50') %}
+{% set header = header|default(null) %}
+<div {{ attributes is defined ? attributes.without('class') }}
+     class="tw:hidden tw:absolute tw:overflow-hidden tw:max-w-[calc(100vw-1rem)] {{ align }} {{ z }} {{ width }} tw:bg-neutral-primary tw:rounded-lg tw:shadow-lg tw:border tw:border-default-medium tw:py-1 {{ attributes is defined ? attributes.render('class') }}"
+>
+  {% if header %}
+    <div class="tw:px-3 tw:py-1.5 tw:text-xs tw:font-semibold tw:text-body-subtle tw:uppercase">{{ header }}</div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</div>

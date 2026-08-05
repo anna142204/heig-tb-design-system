@@ -1,0 +1,43 @@
+{% set icon = icon|default('ellipsis-vertical') %} {# @options null, ellipsis-vertical, x, square-arrow-out-up-right, list #}
+{% set label = label|default(null) %}
+{% set size = size|default('medium') %} {# @options xs, small, medium, large #}
+{% set variant = variant|default('muted') %} {# @options ghost, muted, tertiary #}
+{% set href = href|default(null) %}
+{% set tag = href ? 'a' : 'button' %}
+{% set iconSize = {xs: 'tw:w-3.5 tw:h-3.5', small: 'tw:w-4 tw:h-4', medium: 'tw:w-5 tw:h-5', large: 'tw:w-6 tw:h-6'}[size]|default('tw:w-5 tw:h-5') %}
+{% set btn = html_cva(
+  base: 'tw:inline-flex tw:items-center tw:justify-center tw:transition-colors tw:flex-shrink-0 tw:cursor-pointer tw:border tw:focus-visible:outline-none tw:focus-visible:ring-2 tw:focus-visible:ring-brand/40',
+  variants: {
+    size: {
+      xs: 'tw:p-1',
+      small: 'tw:p-1.5',
+      medium: 'tw:p-2.5',
+      large: 'tw:p-3',
+    },
+    variant: {
+      ghost: 'tw:rounded-full tw:border-transparent tw:text-body-subtle/50 tw:hover:bg-brand/10 tw:hover:text-brand',
+      muted: 'tw:border-transparent tw:text-body-subtle tw:hover:bg-neutral-tertiary tw:hover:text-heading',
+      tertiary: 'tw:text-body tw:bg-neutral-primary tw:border-default-medium tw:hover:bg-neutral-tertiary tw:hover:text-heading',
+    },
+  },
+  compound_variants: [
+    {variant: ['muted', 'tertiary'], size: ['xs'], class: 'tw:rounded-lg'},
+    {variant: ['muted', 'tertiary'], size: ['small'], class: 'tw:rounded-lg'},
+    {variant: ['muted', 'tertiary'], size: ['medium'], class: 'tw:rounded-xl'},
+    {variant: ['muted', 'tertiary'], size: ['large'], class: 'tw:rounded-2xl'},
+  ],
+  default_variant: {
+    size: 'medium',
+    variant: 'muted',
+  },
+) %}
+<{{ tag }}
+        {% if tag == 'button' %}type="button"{% else %}href="{{ href }}"{% endif %}
+        {% if label %}title="{{ label }}" aria-label="{{ label }}"{% endif %}
+        {{ attributes is defined ? attributes.without('class') }}
+        class="{{ btn.apply({variant: variant, size: size}, attributes is defined ? attributes.render('class')) }}"
+>
+  {%- block content -%}
+    {% if icon %}<twig:Common:Icon :name="icon" class="{{ iconSize }}" strokeWidth="2"/>{% endif %}
+  {%- endblock -%}
+</{{ tag }}>

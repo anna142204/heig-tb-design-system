@@ -1,0 +1,47 @@
+{% set color = color|default('info') %} {# @options info, success, warning, danger, neutral #}
+{% set badge = badge|default('New') %}
+{% set label = label|default('Message d\'alerte') %}
+{% set href = href|default(null) %}
+{% set linkAction = linkAction|default(null) %}
+
+{% set pill = html_cva(
+    base: 'tw:w-auto tw:inline-flex tw:items-center tw:p-1 tw:pe-2 tw:text-sm tw:rounded-full tw:border',
+    variants: {
+        color: {
+            info: 'tw:bg-info-soft tw:text-fg-info-strong tw:border-info-subtle',
+            success: 'tw:bg-success-soft tw:text-fg-success-strong tw:border-success-subtle',
+            warning: 'tw:bg-warning-soft tw:text-fg-warning tw:border-warning-subtle',
+            danger: 'tw:bg-danger-soft tw:text-fg-danger-strong tw:border-danger-subtle',
+            neutral: 'tw:bg-neutral-tertiary tw:text-heading tw:border-default-medium',
+        },
+    },
+    default_variant: {color: 'info'},
+) %}
+
+{% set pillBadge = html_cva(
+    base: 'tw:py-0.5 tw:px-2 tw:rounded-full tw:text-sm',
+    variants: {
+        color: {
+            info: 'tw:bg-info-medium tw:text-fg-info-strong',
+            success: 'tw:bg-success-medium tw:text-fg-success-strong',
+            warning: 'tw:bg-warning-medium tw:text-fg-warning',
+            danger: 'tw:bg-danger-medium tw:text-fg-danger-strong',
+            neutral: 'tw:bg-neutral-quaternary tw:text-heading',
+        },
+    },
+    default_variant: {color: 'info'},
+) %}
+
+<a
+    {{ attributes is defined ? attributes.without('class') }}
+    {% if href %}href="{{ href }}"{% endif %}
+    {% if linkAction %}data-action="{{ linkAction }}"{% endif %}
+    class="{{ pill.apply({color: color}, attributes is defined ? attributes.render('class')) }} {{ href ? 'tw:hover:opacity-80 tw:transition-opacity' : '' }}"
+    role="alert"
+>
+    <span class="{{ pillBadge.apply({color: color}) }}">{{ badge }}</span>
+    <div class="tw:ms-2 tw:text-sm">{% block content %}{{ label }}{% endblock %}</div>
+    {% if href %}
+      <twig:Common:Icon name="chevron-right" class="tw:ms-1 tw:shrink-0 tw:w-3 tw:h-3"/>
+    {% endif %}
+</a>

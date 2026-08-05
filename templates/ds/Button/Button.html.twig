@@ -1,0 +1,53 @@
+{% set variant = variant|default('primary') %} {# @options primary, secondary, tertiary, danger, ghost #}
+{% set size = size|default('medium') %} {# @options xs, small, medium, large #}
+{% set iconLeft = iconLeft|default(null) %} {# @options null, plus, check, x, trash, pen-to-square, arrow-right, arrow-left, eye, filter, sliders, gear, settings #}
+{% set iconRight = iconRight|default(null) %} {# @options null, arrow-right, chevron-right, x, check #}
+{% set type = type|default('button') %} {# @options button, submit, reset #}
+{% set label = label|default('Bouton') %}
+{% set disabled = (disabled|default(false)) in [true, 'true', '1', 1] %}
+{% set hideLabelMobile = (hideLabelMobile|default(false)) in [true, 'true', '1', 1] %}
+{% set iconSize = {xs: 'tw:w-3.5 tw:h-3.5', small: 'tw:w-4 tw:h-4', medium: 'tw:w-5 tw:h-5', large: 'tw:w-6 tw:h-6'}[size]|default('tw:w-4 tw:h-4') %}
+{% set href = href|default(null) %}
+{% set tag = href and not disabled ? 'a' : 'button' %}
+
+{% set button = html_cva(
+    base: 'tw:inline-flex tw:items-center tw:justify-center tw:gap-1.5 tw:box-border tw:border tw:font-medium tw:whitespace-nowrap tw:leading-5 tw:rounded-xl tw:outline-none tw:focus-visible:ring-2 tw:focus-visible:ring-brand-medium tw:focus-visible:ring-offset-2 tw:disabled:opacity-50 tw:disabled:cursor-not-allowed',
+    variants: {
+        variant: {
+            primary: 'tw:text-white tw:bg-brand tw:border-transparent tw:hover:bg-brand-strong',
+            secondary: 'tw:text-fg-brand-strong tw:bg-brand-softer tw:border-buffer-medium tw:hover:bg-brand-soft tw:hover:text-heading',
+            tertiary: 'tw:text-body tw:font-normal tw:bg-neutral-primary tw:border-default-medium tw:hover:bg-neutral-tertiary tw:hover:text-heading',
+            danger: 'tw:text-white tw:bg-danger tw:border-transparent tw:hover:bg-danger-strong',
+            ghost: 'tw:text-heading tw:bg-transparent tw:border-transparent tw:hover:bg-neutral-tertiary',
+        },
+        size: {
+            xs: 'tw:px-3 tw:py-1.5 tw:text-xs',
+            small: 'tw:px-3 tw:py-2 tw:text-sm',
+            medium: 'tw:px-4 tw:py-2.5 tw:text-sm',
+            large: 'tw:px-5 tw:py-3 tw:text-base',
+        },
+    },
+    default_variant: {
+        variant: 'primary',
+        size: 'medium',
+    },
+) %}
+
+<{{ tag }}
+    {% if tag == 'button' %}type="{{ type }}"{% if disabled %} disabled{% endif %}{% else %}href="{{ href }}"{% endif %}
+    {% if hideLabelMobile and label %}aria-label="{{ label }}"{% endif %}
+    {{ attributes is defined ? attributes.without('class') }}
+    class="{{ button.apply({variant: variant, size: size}, attributes is defined ? attributes.render('class')) }}"
+>
+    {% if iconLeft %}
+        <twig:Common:Icon name="{{ iconLeft }}" class="{{ iconSize }}" style="" />
+    {% endif %}
+    {% block content %}
+        {% if label %}
+            {% if hideLabelMobile %}<span class="tw:hidden tw:sm:inline">{{ label }}</span>{% else %}{{ label }}{% endif %}
+        {% endif %}
+    {% endblock %}
+    {% if iconRight %}
+        <twig:Common:Icon name="{{ iconRight }}" class="{{ iconSize }}" style="" />
+    {% endif %}
+</{{ tag }}>

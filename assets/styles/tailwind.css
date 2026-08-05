@@ -1,0 +1,437 @@
+/*
+ * EXTRACT — this file is a partial excerpt of the main app's tailwind.css,
+ * kept up to the design tokens (@theme block) for this design-system
+ * showcase. Everything after the tokens (legacy-form-specific utility CSS:
+ * modals, datepicker, selectize, summernote, etc.) has been intentionally
+ * omitted — it belongs to the main application, not the design system.
+ */
+
+/*
+ * Tailwind CSS + Flowbite — additive stack alongside MDB Bootstrap.
+ *
+ * NOTE: this file is intentionally excluded from Stylelint (which lints
+ * assets/**\/*.scss). It uses Tailwind v4 at-rules (@import layer/prefix,
+ * @source, @plugin, @theme) that stylelint-config-standard does not parse.
+ * See docs/project/frontend/ui.md for the dual-stack policy.
+ */
+
+/* Skip Preflight — MDB's Bootstrap reboot handles normalization */
+/* Utilities use !important to override Bootstrap's unlayered base styles (h1-h6, p, etc.) */
+/* Safe because all Tailwind classes require explicit tw: prefix — won't affect MDB pages */
+@import "tailwindcss/theme" layer(theme) prefix(tw);
+@import "tailwindcss/utilities" layer(utilities) prefix(tw) important;
+
+/* Content paths for class scanning. Flowbite source is narrowed to its
+   component scripts; scanning the whole package tree slows incremental
+   rebuilds without producing extra utilities. */
+@source "../../templates/**/*.html.twig";
+@source "../controllers/**/*.ts";
+@source "../../node_modules/flowbite/src/components/**/*.{js,ts}";
+
+
+/* Flowbite — theme tokens (colors, radius, shadows) + plugin (component utilities) */
+@import "flowbite/src/themes/default";
+@plugin "flowbite/plugin";
+
+/*
+ * Theme definitions — two brand themes via CSS custom properties.
+ * `data-mdb-theme` is set by the parent base.html.twig ("indip" or "dsi"),
+ * so both themes are addressed via explicit selectors rather than relying
+ * on `:root` defaults.
+ */
+@layer base {
+
+  /*
+   * Flowbite interop — Flowbite JS toggles the plain `hidden` class on its
+   * managed targets (dropdowns, modals, drawers). Since Tailwind utilities
+   * are prefixed (`tw:hidden`), expose this compatibility rule only inside
+   * `.tw-scope` so existing app-level `.hidden` behaviors are not overridden.
+   */
+  :root {
+    --font-sans: 'Inter', sans-serif;
+  }
+
+  .tw-scope .hidden {
+    display: none !important;
+  }
+
+  /*
+   * Tailwind v4 Preflight removed the default `cursor: pointer` on buttons.
+   * In practice every button in our app is clickable, so restore it globally
+   * instead of sprinkling `tw:cursor-pointer` on every button.
+   */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /*
+   * Scoped Preflight — undo MDB Bootstrap reboot opinions inside Tailwind
+   * content zones. Wrap your Tailwind content in `.tw-scope` to activate.
+   * This does NOT affect MDB elements (nav rail, modals) outside the scope.
+   */
+  .tw-scope {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--color-heading);
+    -webkit-text-size-adjust: 100%;
+    tab-size: 4;
+  }
+
+  .tw-scope *,
+  .tw-scope *::before,
+  .tw-scope *::after {
+    border-width: 0;
+    border-style: solid;
+    border-color: currentColor;
+  }
+
+  .tw-scope button {
+    border-radius: 0;
+    padding: 0;
+    background-color: transparent;
+    background-image: none;
+    color: inherit;
+    font-family: inherit !important;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .tw-scope input,
+  .tw-scope select,
+  .tw-scope textarea {
+    font-family: inherit !important;
+    font-size: inherit;
+    line-height: inherit;
+    color: inherit;
+    border-color: currentColor;
+    border-width: 0;
+    border-radius: 0;
+    padding: 0;
+    background-color: transparent;
+    appearance: none;
+  }
+
+  .tw-scope h1,
+  .tw-scope h2,
+  .tw-scope h3,
+  .tw-scope h4,
+  .tw-scope h5,
+  .tw-scope h6,
+  .tw-scope p,
+  .tw-scope ol,
+  .tw-scope ul,
+  .tw-scope dl {
+    margin: 0;
+  }
+
+
+  .tw-scope ol,
+  .tw-scope ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .tw-scope a {
+    color: inherit;
+    text-decoration: inherit;
+  }
+
+  .tw-scope img,
+  .tw-scope svg {
+    display: block;
+    max-width: 100%;
+  }
+
+  [data-mdb-theme="indip"] {
+    --color-white: #ffffff;
+    /* Brand */
+    --color-brand-000: #FCFBFF;
+    --color-brand-050: #F5F3FF;
+    --color-brand-100: #EDE9FE;
+    --color-brand-200: #DDD6FF;
+    --color-brand-300: #C4B4FF;
+    --color-brand-400: #A684FF;
+    --color-brand-500: #8E51FF;
+    --color-brand-600: #7F22FE;
+    --color-brand-700: #7008E7;
+    --color-brand-800: #5D0EC0;
+    --color-brand-900: #4D179A;
+    --color-brand-950: #2F0D68;
+
+    /* Neutral */
+    --color-neutral-050: #f9fafb;
+    --color-neutral-100: #f3f4f6;
+    --color-neutral-200: #e5e7eb;
+    --color-neutral-300: #d1d5dc;
+    --color-neutral-400: #99a1af;
+    --color-neutral-500: #6a7282;
+    --color-neutral-600: #4a5565;
+    --color-neutral-700: #333e4f;
+    --color-neutral-800: #1e2939;
+    --color-neutral-900: #101828;
+    --color-neutral-950: #030712;
+
+    /* Success */
+    --color-success-050: #ecfdf5;
+    --color-success-100: #d0fae5;
+    --color-success-700: #007a55;
+    --color-success-800: #006045;
+    --color-success-900: #004f3b;
+    /* Danger */
+    --color-danger-050: #fef0f2;
+    --color-danger-100: #ffe4e6;
+    --color-danger-700: #c70036;
+    --color-danger-800: #a50036;
+    --color-danger-900: #8b0836;
+    /* Warning */
+    --color-warning-050: #fffbeb;
+    --color-warning-100: #fef3c7;
+    --color-warning-500: #f59e0b;
+    --color-warning-600: #d97706;
+    --color-warning-700: #b45309;
+    --color-warning-900: #78350f;
+    /* Info */
+    --color-info-050: #eff6ff;
+    --color-info-100: #dbeafe;
+    --color-info-700: #1d4ed8;
+    --color-info-800: #1e40af;
+    --color-info-900: #1e3a8a;
+  }
+
+  [data-mdb-theme="dsi"] {
+     /* Brand */
+    --color-white: #ffffff;
+    --color-brand-000: #FFFDFC;
+    --color-brand-050: #FFF7F2;
+    --color-brand-100: #FFF1E7;
+    --color-brand-200: #FFE4D0;
+    --color-brand-300: #FFD2B2;
+    --color-brand-400: #FFBC8B;
+    --color-brand-500: #ED955C;
+    --color-brand-600: #DE7324;
+    --color-brand-700: #D55B00;
+    --color-brand-800: #9A3A00;
+    --color-brand-900: #742B00;
+    --color-brand-950: #4A1B00;
+
+    /* Neutral */
+    --color-neutral-050: #fafafa;
+    --color-neutral-100: #f5f5f5;
+    --color-neutral-200: #e5e5e5;
+    --color-neutral-300: #d4d4d4;
+    --color-neutral-400: #a1a1a1;
+    --color-neutral-500: #737373;
+    --color-neutral-600: #525252;
+    --color-neutral-700: #404040;
+    --color-neutral-800: #262626;
+    --color-neutral-900: #171717;
+    --color-neutral-950: #0a0a0a;
+
+    /* Success */
+    --color-success-050: #ecfdf5;
+    --color-success-100: #d0fae5;
+    --color-success-700: #007a55;
+    --color-success-800: #006045;
+    --color-success-900: #004f3b;
+    /* Danger */
+    --color-danger-050: #fef0f2;
+    --color-danger-100: #ffe4e6;
+    --color-danger-700: #c70036;
+    --color-danger-800: #a50036;
+    --color-danger-900: #8b0836;
+    /* Warning */
+    --color-warning-050: #fffbeb;
+    --color-warning-100: #fef3c7;
+    --color-warning-500: #f59e0b;
+    --color-warning-600: #d97706;
+    --color-warning-700: #b45309;
+    --color-warning-900: #78350f;
+    /* Info */
+    --color-info-050: #eff6ff;
+    --color-info-100: #dbeafe;
+    --color-info-700: #1d4ed8;
+    --color-info-800: #1e40af;
+    --color-info-900: #1e3a8a;
+  }
+}
+
+
+/* Typography — unlayered to beat Bootstrap (same cascade layer, `.tw-scope h1` outweighs `h1` on specificity) */
+.tw-scope h1 { font-size: var(--tw-text-3xl); font-weight: 500; line-height: 1.2; color: var(--color-heading); }
+.tw-scope h2 { font-size: var(--tw-text-2xl); font-weight: 600; line-height: 1.3; color: var(--color-heading); }
+.tw-scope h3 { font-size: var(--tw-text-lg);  font-weight: 500; color: var(--color-heading); }
+.tw-scope h4 { font-size: var(--tw-text-base); font-weight: 500; color: var(--color-heading); }
+.tw-scope p  { font-size: var(--tw-text-base); color: var(--color-body); }
+
+/* =========================================================
+ * Semantic Design Tokens
+ * Reference palette vars defined in [data-mdb-theme].
+ * Radius and shadows are theme-independent.
+ *
+ * SUFFIX CONVENTION (status colors: brand, success, warning, danger, info)
+ * ─────────────────────────────────────────────────────────
+ * (none)   main color          tw:bg-brand, tw:text-danger    → 700
+ * -soft    light background    tw:bg-success-soft             → 050
+ * -medium  tinted background   tw:bg-warning-medium           → 100
+ * -strong  dark / hover        tw:bg-danger-strong            → 800
+ * -subtle  light border        tw:border-success-subtle       → 100
+ *
+ * Exception: warning's main/-strong are one step lighter (500/700, not
+ * 700/800) — warning-700 reads better than warning-800 as a hover state on
+ * the amber palette. Same suffix names, different underlying steps.
+ *
+ * ========================================================= */
+
+@theme {
+  --font-sans: 'Inter', sans-serif;
+
+  /*
+   * TYPOGRAPHY & SPACING CONVENTIONS
+   * Use the raw Tailwind scale directly (tw:text-xs, tw:text-sm, ...) — no
+   * semantic size aliases. Follow this mapping consistently across components/pages.
+   *
+   * Headings (applied automatically inside .tw-scope)
+   *   h1  → text-3xl (30px) + font-medium
+   *   h2  → text-2xl (24px) + font-semibold
+   *   h3  → text-lg   (18px) + font-medium
+   *   h4  → text-base (16px) + font-medium
+   *   p   → text-base (16px), color: body
+   *
+   * Component text (see design-system.md for the full table + rationale)
+   *   Page-level heading override        → tw:text-xl   (20px) + tw:font-medium
+   *   Section heading in panel/group      → tw:text-lg   (18px) + tw:font-medium
+   *   Modal title                         → tw:text-base (16px) + tw:font-semibold
+   *   Input label, alert, body, tab label → tw:text-sm   (14px)
+   *   Input label (labeled)               → tw:text-sm   (14px) + tw:font-medium
+   *   Badge, tag, caption, dense micro-label → tw:text-xs (12px) + tw:font-medium
+   *   Glyph inside an already-small control  → tw:text-2xs (10px) — not for label/body text
+   *
+   * Line-height
+   *   Counter / single digit, no wrap → tw:leading-none
+   *   Badge, tag, pill, inline label  → tw:leading-4
+   *   Button label                    → tw:leading-5
+   *   Heading, 1-2 line title         → tw:leading-tight
+   *   Body copy, multi-line list      → tw:leading-snug
+   *
+   * Letter-spacing
+   *   Uppercase micro-label / section header → tw:tracking-wider
+   *
+   * Spacing
+   *   Between buttons            → tw:gap-2.5  (10px)
+   *   Between form fields        → tw:gap-4    (16px)
+   *   Between modal elements     → tw:gap-6    (24px)
+   *   Between page sections      → tw:gap-8    (32px)
+   *   Page padding               → tw:p-6      (24px)
+   */
+
+  /* ===== Typography ===== */
+  --color-heading: var(--color-neutral-900);
+  --color-body: var(--color-neutral-700);
+  --color-body-subtle: var(--color-neutral-500);
+
+  --color-fg-brand: var(--color-brand-700);
+  --color-fg-brand-strong: var(--color-brand-900);
+  --color-fg-brand-subtle: var(--color-brand-200);
+  --color-fg-danger: var(--color-danger-700);
+  --color-fg-danger-strong: var(--color-danger-900);
+  --color-fg-info: var(--color-info-700);
+  --color-fg-info-strong: var(--color-info-900);
+  --color-fg-success: var(--color-success-700);
+  --color-fg-success-strong: var(--color-success-900);
+  --color-fg-warning: var(--color-warning-900);
+  --color-fg-warning-subtle: var(--color-warning-600);
+  --color-fg-disabled: var(--color-neutral-400);
+
+  /* ===== Surfaces & Depth =====
+   *  neutral-primary   = white           → card / modal / overlay
+   *  neutral-secondary = neutral-050     → section bg
+   *  neutral-tertiary  = neutral-100     → hover / filled container
+   *  neutral-quaternary= neutral-200     → border / divider / pressed
+   */
+
+  /* depth 0: surfaces */
+  --color-background: var(--color-brand-000);
+  --color-neutral-primary: var(--color-white);
+
+  /* depth 1: light background */
+  --color-neutral-secondary: var(--color-neutral-050);
+
+  /* depth 2: hover / filled container */
+  --color-neutral-tertiary: var(--color-neutral-100);
+
+  /* depth 3: border / divider */
+  --color-neutral-quaternary: var(--color-neutral-200);
+
+  /* ===== Brand ===== */
+  --color-brand-softer: var(--color-brand-050); /* tw:bg-brand-softer  fond très léger (section, alert) */
+  --color-brand-soft: var(--color-brand-100);   /* tw:bg-brand-soft    fond léger (badge, tag) */
+  --color-brand-medium: var(--color-brand-200); /* tw:bg-brand-medium  fond teinté (hover, selected), bordure légère, anneau de focus */
+  --color-brand: var(--color-brand-700);         /* tw:bg-brand         couleur principale (bouton) */
+  --color-brand-strong: var(--color-brand-800);  /* tw:bg-brand-strong  hover du bouton primaire */
+  --color-brand-stronger: var(--color-brand-900);
+  --color-brand-light: var(--color-brand-300);
+
+  /* ===== Status ===== */
+  /* success */
+  --color-success: var(--color-success-700);        /* tw:text-success / tw:bg-success  couleur principale */
+  --color-success-soft: var(--color-success-050);   /* tw:bg-success-soft    fond (alert, badge) */
+  --color-success-medium: var(--color-success-100); /* tw:bg-success-medium  fond teinté */
+  --color-success-strong: var(--color-success-800); /* tw:bg-success-strong  hover */
+  --color-success-subtle: var(--color-success-100); /* tw:border-success-subtle  bordure */
+
+  /* warning */
+  --color-warning: var(--color-warning-500);        /* tw:text-warning / tw:bg-warning */
+  --color-warning-soft: var(--color-warning-050);   /* tw:bg-warning-soft    fond (alert, badge) */
+  --color-warning-medium: var(--color-warning-100); /* tw:bg-warning-medium  fond teinté */
+  --color-warning-strong: var(--color-warning-700); /* tw:bg-warning-strong  hover */
+  --color-warning-subtle: var(--color-warning-100); /* tw:border-warning-subtle  bordure */
+
+  /* danger */
+  --color-danger: var(--color-danger-700);          /* tw:text-danger / tw:bg-danger */
+  --color-danger-soft: var(--color-danger-050);     /* tw:bg-danger-soft     fond (alert, badge) */
+  --color-danger-medium: var(--color-danger-100);   /* tw:bg-danger-medium   fond teinté */
+  --color-danger-strong: var(--color-danger-800);   /* tw:bg-danger-strong   hover */
+  --color-danger-subtle: var(--color-danger-100);   /* tw:border-danger-subtle   bordure */
+
+  /* info */
+  --color-info: var(--color-info-700);              /* tw:text-info / tw:bg-info */
+  --color-info-soft: var(--color-info-050);         /* tw:bg-info-soft       fond (alert, badge) */
+  --color-info-medium: var(--color-info-100);       /* tw:bg-info-medium     fond teinté */
+  --color-info-strong: var(--color-info-800);       /* tw:bg-info-strong     hover */
+  --color-info-subtle: var(--color-info-100);       /* tw:border-info-subtle bordure */
+
+  /* ===== Borders ===== */
+  --color-default-subtle: var(--color-neutral-050);
+  --color-default: var(--color-neutral-100);
+  --color-default-medium: var(--color-neutral-300);
+  --color-default-strong: var(--color-neutral-400);
+  --color-buffer-medium: var(--color-brand-200);
+
+  /* ===== Line-height =====
+   * Flowbite's own theme (imported above) ships `--leading-none: 1px` — a
+   * bug (should be the unitless `1` that "no extra leading" means everywhere
+   * else). Overriding it here fixes every `tw:leading-none` usage app-wide.
+   */
+  --leading-none: 1;
+
+  /* ===== Radius ===== */
+  --radius-0: 0px;
+  --radius-sm: 2px;
+  --radius: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
+  --radius-full: 9999px;
+
+  /* ===== Shadows ===== */
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --shadow-2xl: 0 20px 50px -12px rgb(0 0 0 / 0.25);
+}

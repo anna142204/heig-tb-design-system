@@ -1,0 +1,67 @@
+{% set size = size|default('medium') %} {# @options small, medium, large #}
+{% set state = state|default('primary') %} {# @options primary, success, danger #}
+{% set label = label|default(null) %}
+{% set labelHelpText = labelHelpText|default(null) %}
+{% set helperText = helperText|default(null) %}
+{% set placeholder = placeholder|default('Placeholder') %}
+{% set name = name|default(null) %}
+{% set value = value|default(null) %}
+{% set rows = rows|default(4) %}
+{% set required = (required|default(false)) in [true, 'true', '1', 1] %}
+{% set disabled = (disabled|default(false)) in [true, 'true', '1', 1] %}
+{% set inputId = id|default('textarea-' ~ random(99999)) %}
+
+{% set textarea = html_cva(
+    base: 'tw:block tw:w-full tw:box-border tw:border tw:rounded-xl tw:shadow-xs tw:outline-none tw:resize-y tw:focus-visible:ring-2 tw:focus-visible:ring-offset-0',
+    variants: {
+        size: {
+            small: 'tw:px-2.5 tw:py-2 tw:text-sm',
+            medium: 'tw:px-3 tw:py-2.5 tw:text-sm',
+            large: 'tw:px-3.5 tw:py-3 tw:text-base',
+        },
+        state: {
+            primary: 'tw:bg-neutral-secondary tw:border-default-medium tw:text-heading tw:placeholder:text-body-subtle tw:focus-visible:ring-brand-medium tw:focus-visible:border-brand',
+            success: 'tw:bg-success-soft tw:border-success-subtle tw:text-fg-success tw:placeholder:text-body-subtle tw:focus-visible:ring-success-subtle tw:focus-visible:border-success',
+            danger: 'tw:bg-danger-soft tw:border-danger-subtle tw:text-fg-danger tw:placeholder:text-body-subtle tw:focus-visible:ring-danger-medium tw:focus-visible:border-danger',
+        },
+    },
+    default_variant: {
+        size: 'medium',
+        state: 'primary',
+    },
+) %}
+
+{% set helper = html_cva(
+    base: 'tw:text-xs',
+    variants: {
+        state: {
+            primary: 'tw:text-body',
+            success: 'tw:text-fg-success',
+            danger: 'tw:text-fg-danger',
+        },
+    },
+    default_variant: {
+        state: 'primary',
+    },
+) %}
+
+<div class="tw:flex tw:flex-col tw:gap-1.5 tw:w-full">
+    {% if label %}
+        <twig:Ds:Label for="{{ inputId }}" text="{{ label }}" :required="required" :helpText="labelHelpText" />
+    {% endif %}
+
+    <textarea
+        id="{{ inputId }}"
+        {% if name %}name="{{ name }}"{% endif %}
+        rows="{{ rows }}"
+        {% if placeholder %}placeholder="{{ placeholder }}"{% endif %}
+        {% if required %}required{% endif %}
+        {% if disabled %}disabled{% endif %}
+        {{ attributes is defined ? attributes.without('class') }}
+        class="{{ textarea.apply({size: size, state: state}, attributes is defined ? attributes.render('class')) }}{{ disabled ? ' tw:cursor-not-allowed tw:opacity-60' : '' }}"
+    >{{ value }}</textarea>
+
+    {% if helperText %}
+        <p class="{{ helper.apply({state: state}) }}">{{ helperText }}</p>
+    {% endif %}
+</div>

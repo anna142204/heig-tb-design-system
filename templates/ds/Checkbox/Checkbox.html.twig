@@ -1,0 +1,48 @@
+{% set type = type|default('checkbox') %} {# @options checkbox, radio #}
+{% set label = label|default(null) %}
+{% set helpText = helpText|default(null) %}
+{% set name = name|default(null) %}
+{% set value = value|default(null) %}
+{% set disabled = (disabled|default(false)) in [true, 'true', '1', 1] %}
+{% set required = (required|default(false)) in [true, 'true', '1', 1] %}
+{% set checked = (checked|default(false)) in [true, 'true', '1', 1] %}
+{% set inputId = id|default('checkbox-' ~ random(99999)) %}
+
+{% set input = html_cva(
+    base: 'tw:size-4 tw:appearance-none tw:border tw:border-default-medium tw:bg-white
+           tw:focus:ring-2 tw:focus:outline-none tw:focus:ring-brand-medium
+           tw:cursor-pointer tw:disabled:cursor-not-allowed tw:disabled:opacity-60',
+    variants: {
+        type: {
+            checkbox: 'tw:rounded tw:checked:bg-brand tw:checked:border-brand',
+            radio: 'tw:rounded-full tw:checked:border-[5px] tw:checked:border-brand',
+        },
+    },
+    default_variant: {type: 'checkbox'},
+) %}
+
+<div
+    class="tw:flex tw:items-center tw:gap-2 {{ disabled ? 'tw:opacity-60' }}{{ attributes is defined ? ' ' ~ attributes.render('class') }}"
+>
+    <input
+        type="{{ type }}"
+        id="{{ inputId }}"
+        {% if name %}name="{{ name }}"{% endif %}
+        {% if value is not null %}value="{{ value }}"{% endif %}
+        {% if checked %}checked{% endif %}
+        {% if disabled %}disabled{% endif %}
+        {% if required %}required{% endif %}
+        {{ attributes is defined ? attributes.without('class') }}
+        class="{{ input.apply({type: type}) }}"
+    >
+    {% block content %}
+        {% if label %}
+            <twig:Ds:Label
+                for="{{ inputId }}"
+                :text="label"
+                :helpText="helpText"
+                class="tw:select-none tw:leading-4 {{ disabled ? 'tw:text-fg-disabled tw:cursor-not-allowed' : 'tw:cursor-pointer' }}"
+            />
+        {% endif %}
+    {% endblock %}
+</div>

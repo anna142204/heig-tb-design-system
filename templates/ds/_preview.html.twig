@@ -1,0 +1,25 @@
+{% set showSnippet = props._snippet is defined and props._snippet in [true, 'true', '1', 1] %}
+<script id="twig-source" type="application/json">{{ twigCode|json_encode }}</script>
+<div style="{{ showSnippet ? 'padding-bottom:90px;' }}">
+  <div class="tw-scope">
+    {{ include(template, props) }}
+  </div>
+</div>
+{% if showSnippet %}
+<div id="twig-snippet" style="position:fixed;bottom:0;left:0;right:0;z-index:9999;font-family:monospace;background:#1e1e1e;color:#d4d4d4;">
+  <div style="padding:6px 16px;border-bottom:1px solid #333;display:flex;align-items:center;justify-content:space-between;">
+    <span style="font-size:11px;color:#888;letter-spacing:0.05em;text-transform:uppercase;">Twig</span>
+    <span id="copy-hint" style="font-size:11px;color:#888;font-family:sans-serif;transition:color 0.2s;">Cliquer pour copier</span>
+  </div>
+  <pre
+    data-code="{{ twigCode|e('html_attr') }}"
+    onclick="navigator.clipboard.writeText(this.dataset.code).then(()=>{
+      var hint=document.getElementById('copy-hint');
+      hint.textContent='✓ Copié';
+      hint.style.color='#28c840';
+      setTimeout(()=>{ hint.textContent='Cliquer pour copier'; hint.style.color='#888'; },1500)
+    })"
+    style="margin:0;padding:12px 16px;font-size:13px;overflow-x:auto;line-height:1.6;cursor:pointer;"
+  ><code>{{ twigCode }}</code></pre>
+</div>
+{% endif %}

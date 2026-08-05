@@ -1,0 +1,47 @@
+{% set label = label|default(null) %}
+{% set labelHelpText = labelHelpText|default(null) %}
+{% set helperText = helperText|default(null) %}
+{% set buttonText = buttonText|default('Choisir des fichiers') %}
+{% set placeholderText = placeholderText|default('Aucun fichier choisi') %}
+{% set name = name|default(null) %}
+{% set accept = accept|default(null) %}
+{% set multiple = (multiple|default(false)) in [true, 'true', '1', 1] %}
+{% set required = (required|default(false)) in [true, 'true', '1', 1] %}
+{% set disabled = (disabled|default(false)) in [true, 'true', '1', 1] %}
+{% set inputId = id|default('file-input-' ~ random(99999)) %}
+
+<div class="tw:flex tw:flex-col tw:gap-1.5 tw:w-full">
+    {% if label %}
+        <twig:Ds:Label for="{{ inputId }}" text="{{ label }}" :required="required" :helpText="labelHelpText" />
+    {% endif %}
+
+    <div
+        {{ stimulus_controller('file-input', {placeholder: placeholderText}) }}
+        class="tw:flex tw:items-stretch tw:h-10 tw:border tw:border-default-medium tw:rounded-xl tw:shadow-xs tw:overflow-hidden{{ disabled ? ' tw:cursor-not-allowed tw:opacity-60' : '' }}"
+    >
+        <input
+            type="file"
+            id="{{ inputId }}"
+            {% if name %}name="{{ name }}"{% endif %}
+            {% if accept %}accept="{{ accept }}"{% endif %}
+            {% if multiple %}multiple{% endif %}
+            {% if required %}required{% endif %}
+            {% if disabled %}disabled{% endif %}
+            class="tw:sr-only"
+            data-file-input-target="input"
+            data-action="change->file-input#updateLabel"
+        >
+        <label
+            for="{{ inputId }}"
+            class="tw:flex tw:items-center tw:shrink-0 tw:px-3 tw:bg-neutral-tertiary tw:border-e tw:border-default-medium tw:text-sm tw:text-body-subtle tw:whitespace-nowrap{{ disabled ? ' tw:cursor-not-allowed' : ' tw:cursor-pointer' }}"
+        >{{ buttonText }}</label>
+        <span
+            class="tw:flex-1 tw:min-w-0 tw:flex tw:items-center tw:px-2.5 tw:bg-neutral-secondary tw:text-sm tw:text-body-subtle tw:truncate"
+            data-file-input-target="filename"
+        >{{ placeholderText }}</span>
+    </div>
+
+    {% if helperText %}
+        <p class="tw:text-xs tw:text-body">{{ helperText }}</p>
+    {% endif %}
+</div>

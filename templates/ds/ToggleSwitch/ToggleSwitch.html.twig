@@ -1,0 +1,68 @@
+{% set size = size|default('base') %} {# @options base, lg #}
+{% set label = label|default(null) %}
+{% set name = name|default(null) %}
+{% set value = value|default(null) %}
+{% set checked = (checked|default(false)) in [true, 'true', '1', 1] %}
+{% set disabled = (disabled|default(false)) in [true, 'true', '1', 1] %}
+{% set required = (required|default(false)) in [true, 'true', '1', 1] %}
+{% set inputId = id|default('toggle-switch-' ~ random(99999)) %}
+
+{#
+  Track/thumb driven by a real (visually-hidden) checkbox and a Stimulus
+  controller (assets/controllers/toggle-switch_controller.ts) — not
+  `peer`/`after:content-['']`, which aren't used anywhere else in this
+  codebase and didn't render correctly here. Ds:DatePicker/Ds:TimePicker
+  already prove Stimulus-driven class toggling is reliable in this setup.
+#}
+{% set trackColor = checked ? 'tw:bg-brand' : (disabled ? 'tw:bg-neutral-tertiary' : 'tw:bg-neutral-quaternary') %}
+
+{% set track = html_cva(
+    base: 'tw:relative tw:rounded-full tw:transition-colors',
+    variants: {
+        size: {
+            base: 'tw:w-9 tw:h-5',
+            lg: 'tw:w-11 tw:h-6',
+        },
+    },
+    default_variant: {
+        size: 'base',
+    },
+) %}
+
+{% set thumb = html_cva(
+    base: 'tw:absolute tw:top-[2px] tw:left-[2px] tw:bg-white tw:rounded-full tw:transition-transform' ~ (checked ? ' tw:translate-x-full' : ''),
+    variants: {
+        size: {
+            base: 'tw:h-4 tw:w-4',
+            lg: 'tw:h-5 tw:w-5',
+        },
+    },
+    default_variant: {
+        size: 'base',
+    },
+) %}
+
+<label
+    {{ stimulus_controller('toggle-switch') }}
+    {{ attributes is defined ? attributes.without('class') }}
+    class="tw:inline-flex tw:items-center tw:gap-2 {{ disabled ? 'tw:cursor-not-allowed' : 'tw:cursor-pointer' }}{{ attributes is defined ? ' ' ~ attributes.render('class') }}"
+>
+    <input
+        type="checkbox"
+        id="{{ inputId }}"
+        {% if name %}name="{{ name }}"{% endif %}
+        {% if value is not null %}value="{{ value }}"{% endif %}
+        {% if checked %}checked{% endif %}
+        {% if disabled %}disabled{% endif %}
+        {% if required %}required{% endif %}
+        data-action="change->toggle-switch#toggle focus->toggle-switch#focus blur->toggle-switch#blur"
+        data-toggle-switch-target="input"
+        class="tw:sr-only"
+    >
+    <div class="{{ track.apply({size: size}) }} {{ trackColor }}" data-toggle-switch-target="track">
+        <div class="{{ thumb.apply({size: size}) }}" data-toggle-switch-target="thumb"></div>
+    </div>
+    {% if label %}
+        <span class="tw:select-none tw:text-sm tw:font-medium {{ disabled ? 'tw:text-fg-disabled' : 'tw:text-heading' }}">{{ label }}</span>
+    {% endif %}
+</label>

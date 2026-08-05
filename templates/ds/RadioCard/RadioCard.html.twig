@@ -1,0 +1,50 @@
+{% set label = label|default('Label') %}
+{% set name = name|default(null) %}
+{% set value = value|default(null) %}
+{% set iconColor = iconColor|default('brand') %} {# @options brand, warning, danger #}
+{% set icon = icon|default(null) %} {# @options null, circle-alert, triangle-alert, truck, house, user #}
+{% set checked = (checked|default(false)) in [true, 'true', '1', 1] %}
+{% set disabled = (disabled|default(false)) in [true, 'true', '1', 1] %}
+{% set inputId = id|default('radio-card-' ~ random(99999)) %}
+
+{% set iconContainer = html_cva(
+    base: 'tw:size-6 tw:rounded-xl tw:flex tw:items-center tw:justify-center tw:shrink-0',
+    variants: {
+        iconColor: {
+            brand: 'tw:bg-brand-soft tw:text-fg-brand',
+            warning: 'tw:bg-warning-soft tw:text-fg-warning',
+            danger: 'tw:bg-danger-soft tw:text-fg-danger',
+        },
+    },
+    default_variant: {iconColor: 'brand'},
+) %}
+
+<div
+    {{ attributes is defined ? attributes.without('class') }}
+    class="tw:flex tw:items-center tw:min-w-0 tw:p-4 tw:gap-2.5 tw:border tw:border-default-medium tw:bg-white tw:rounded-xl tw:shadow-xs tw:transition-colors
+           tw:has-checked:bg-brand-softer tw:has-checked:border-brand-medium
+           tw:hover:bg-neutral-secondary tw:has-checked:hover:bg-brand-soft
+           {{ disabled ? 'tw:opacity-60 tw:cursor-not-allowed' : '' }}{{ attributes is defined ? ' ' ~ attributes.render('class') }}"
+>
+    {% if icon %}
+        <div class="{{ iconContainer.apply({iconColor: iconColor}) }}">
+            <twig:Common:Icon name="{{ icon }}" class="tw:size-3.5" style="" />
+        </div>
+    {% endif %}
+    <label
+        for="{{ inputId }}"
+        class="tw:flex-1 tw:min-w-0 tw:break-words tw:text-sm tw:font-medium tw:text-heading tw:leading-4 tw:select-none
+               {{ disabled ? 'tw:cursor-not-allowed' : 'tw:cursor-pointer' }}"
+    >{% block content %}{{ label }}{% endblock %}</label>
+    <input
+        type="radio"
+        id="{{ inputId }}"
+        {% if name %}name="{{ name }}"{% endif %}
+        {% if value is not null %}value="{{ value }}"{% endif %}
+        {% if checked %}checked{% endif %}
+        {% if disabled %}disabled{% endif %}
+        class="tw:size-4 tw:shrink-0 tw:appearance-none tw:border tw:border-default-medium tw:bg-white
+               tw:rounded-full tw:checked:border-[5px] tw:checked:border-brand
+               tw:focus:ring-2 tw:focus:outline-none tw:focus:ring-brand-medium"
+    >
+</div>

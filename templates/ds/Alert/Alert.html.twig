@@ -1,0 +1,86 @@
+{% set variant = variant|default('default') %} {# @options default, banner #}
+{% set color = color|default('info') %} {# @options info, brand, success, warning, danger, neutral — "brand" is banner-only #}
+{% if variant == 'default' and color == 'brand' %}{% set color = 'info' %}{% endif %}
+{% set icon = icon|default(null) %} {# @options null, info, circle-check, triangle-alert, circle-x, circle-alert #}
+{% set label = label|default(null) %}
+{% set dismissible = (dismissible|default(false)) in [true, 'true', '1', 1] %}
+{% set title = title|default(null) %}
+{% set hasAction = block('action')|trim is not empty %}
+{% set bannerHasInlineAction = variant == 'banner' and hasAction %}
+
+{% set defaultAlert = html_cva(
+    base: 'tw:flex tw:items-center tw:gap-3 tw:rounded-lg tw:p-4 tw:border tw:text-sm',
+    variants: {
+        color: {
+            info: 'tw:bg-info-soft tw:text-fg-info-strong tw:border-info-subtle',
+            success: 'tw:bg-success-soft tw:text-fg-success tw:border-success-subtle',
+            warning: 'tw:bg-warning-soft tw:text-fg-warning tw:border-warning-subtle',
+            danger: 'tw:bg-danger-soft tw:text-fg-danger-strong tw:border-danger-subtle',
+            neutral: 'tw:bg-neutral-secondary tw:text-heading tw:border-default',
+        },
+    },
+    default_variant: {color: 'info'},
+) %}
+
+{% set bannerAlert = html_cva(
+    base: 'tw:flex tw:gap-4 tw:py-3 tw:px-4 tw:border-b-1 tw:text-sm ' ~ (bannerHasInlineAction ? 'tw:items-center' : 'tw:flex-col tw:sm:flex-row tw:items-start tw:sm:items-center'),
+    variants: {
+        color: {
+            brand: 'tw:bg-brand-softer tw:text-fg-brand-strong tw:border-brand-medium',
+            info: 'tw:bg-info-soft tw:text-fg-info-strong tw:border-info-subtle',
+            success: 'tw:bg-success-soft tw:text-fg-success-strong tw:border-success-subtle',
+            warning: 'tw:bg-warning-soft tw:text-fg-warning tw:border-warning-subtle',
+            danger: 'tw:bg-danger-soft tw:text-fg-danger-strong tw:border-danger-subtle',
+            neutral: 'tw:bg-neutral-secondary tw:text-heading tw:border-default-medium',
+        },
+    },
+    default_variant: {color: 'info'},
+) %}
+
+{% set alert = variant == 'banner' ? bannerAlert : defaultAlert %}
+
+{% set dismiss = html_cva(
+    base: 'tw:-mx-1.5 tw:-my-1.5 tw:shrink-0 tw:inline-flex tw:items-center tw:justify-center tw:size-8 tw:rounded-md tw:transition-colors tw:focus:ring-2 tw:focus:outline-none',
+    variants: {
+        color: {
+            brand: 'tw:hover:bg-brand-soft tw:focus:ring-brand-medium',
+            info: 'tw:hover:bg-info-medium tw:focus:ring-info-medium',
+            success: 'tw:hover:bg-success-medium tw:focus:ring-success-medium',
+            warning: 'tw:hover:bg-warning-medium tw:focus:ring-warning-medium',
+            danger: 'tw:hover:bg-danger-medium tw:focus:ring-danger-medium',
+            neutral: 'tw:hover:bg-neutral-tertiary tw:focus:ring-default-medium',
+        },
+    },
+    default_variant: {color: 'info'},
+) %}
+
+<div
+    {{ attributes is defined ? attributes.without('class') }}
+    class="{{ alert.apply({color: color}, attributes is defined ? attributes.render('class')) }}"
+    role="alert"
+>
+    {% if icon %}
+        <twig:Common:Icon name="{{ icon }}" class="tw:w-5 tw:h-5 tw:shrink-0" style="" />
+    {% endif %}
+    <div class="tw:flex-1 {{ bannerHasInlineAction ? 'tw:flex tw:flex-col tw:gap-1' : '' }}">
+        {% block content %}{% if title %}<div class="tw:font-medium">{{ title }}</div>{% endif %}<div class="tw:font-light">{{ label|default('Message d\'alerte') }}</div>{% endblock %}
+        {% if bannerHasInlineAction %}
+            <div class="tw:sm:hidden tw:flex tw:items-center tw:gap-3">{{ block('action') }}</div>
+        {% endif %}
+    </div>
+    {% if hasAction or dismissible %}
+        <div class="tw:ms-auto tw:flex tw:items-center tw:gap-3 tw:shrink-0 {{ bannerHasInlineAction ? 'tw:hidden tw:sm:flex' : '' }}">
+            {% block action %}{% endblock %}
+            {% if dismissible %}
+                <button
+                    type="button"
+                    onclick="this.closest('[role=alert]').remove()"
+                    aria-label="Fermer"
+                    class="{{ dismiss.apply({color: color}) }}"
+                >
+                    <twig:Common:Icon name="x" class="tw:w-4 tw:h-4" style="" />
+                </button>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>

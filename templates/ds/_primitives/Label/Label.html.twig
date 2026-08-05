@@ -1,0 +1,28 @@
+{% set text = text|default(null) %}
+{% set for = for|default(null) %}
+{% set required = (required|default(false)) in [true, 'true', '1', 1] %}
+{% set helpText = helpText|default(null) %}
+
+{% set label = html_cva(
+    base: 'tw:inline-flex tw:items-center tw:gap-1 tw:text-sm tw:font-medium tw:text-heading tw:whitespace-normal tw:sm:whitespace-nowrap',
+) %}
+
+<label
+    {% if for %}for="{{ for }}"{% endif %}
+    {{ attributes is defined ? attributes.without('class') }}
+    class="{{ label.apply({}, attributes is defined ? attributes.render('class')) }}"
+>
+    {% block content %}{{ text }}{% endblock %}
+    {% if required %}
+        <span class="tw:text-danger" aria-hidden="true">*</span>
+    {% endif %}
+    {% if helpText %}
+        <twig:Common:Icon
+            name="circle-help"
+            class="tw:w-3 tw:h-3 tw:text-body-subtle tw:cursor-help"
+            style=""
+            title="{{ helpText }}"
+            aria-label="{{ helpText }}"
+        />
+    {% endif %}
+</label>

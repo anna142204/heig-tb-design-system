@@ -1,0 +1,108 @@
+{% set label = label|default(null) %}
+{% set labelHelpText = labelHelpText|default(null) %}
+{% set helperText = helperText|default(null) %}
+{% set placeholder = placeholder|default('-- : --') %}
+{% set name = name|default(null) %}
+{% set value = value|default(null) %} {# format hh:mm #}
+{% set required = (required|default(false)) in [true, 'true', '1', 1] %}
+{% set disabled = (disabled|default(false)) in [true, 'true', '1', 1] %}
+{% set state = state|default('primary') %} {# @options primary, success, danger #}
+{% set inputId = id|default('time-picker-' ~ random(99999)) %}
+{% set width = width|default('tw:w-28') %}
+
+{#
+  Self-contained dropdown timepicker (owns its own open/close) — Twig only
+  renders the empty shell, the hour/minute grid is built and kept in sync
+  entirely client-side (see assets/controllers/time-picker_controller.ts).
+
+  Two ways to set a value, same as Ds:DatePicker's "columns" mode:
+    - typing directly into the field (masked as hh:mm while typing)
+    - the dropdown's static 3-row grid (prev/current/next per unit),
+      driven by click, wheel or touch — not a scrollable list
+#}
+{% set trigger = html_cva(
+    base: 'tw:inline-flex tw:items-center tw:gap-2 tw:box-border tw:border tw:rounded-xl tw:bg-neutral-primary tw:p-2 tw:outline-none tw:focus-within:ring-2 tw:focus-within:ring-offset-0',
+    variants: {
+        state: {
+            primary: 'tw:border-default-medium tw:focus-within:ring-brand-medium tw:focus-within:border-brand',
+            success: 'tw:border-success-subtle tw:focus-within:ring-success-subtle tw:focus-within:border-success',
+            danger: 'tw:border-danger-subtle tw:focus-within:ring-danger-medium tw:focus-within:border-danger',
+        },
+    },
+    default_variant: {
+        state: 'primary',
+    },
+) %}
+
+{% set triggerText = html_cva(
+    base: 'tw:flex-1 tw:text-sm tw:text-left',
+    variants: {
+        state: {
+            primary: 'tw:text-heading',
+            success: 'tw:text-fg-success-strong',
+            danger: 'tw:text-fg-danger-strong',
+        },
+    },
+    default_variant: {
+        state: 'primary',
+    },
+) %}
+
+{% set helper = html_cva(
+    base: 'tw:text-xs',
+    variants: {
+        state: {
+            primary: 'tw:text-body',
+            success: 'tw:text-fg-success',
+            danger: 'tw:text-fg-danger',
+        },
+    },
+    default_variant: {
+        state: 'primary',
+    },
+) %}
+
+<div
+    {{ stimulus_controller('time-picker', {
+        value: value|default(''),
+    }) }}
+    class="tw:flex tw:flex-col tw:gap-1.5{{ attributes is defined ? ' ' ~ attributes.render('class') }}"
+>
+    {% if label %}
+        <twig:Ds:Label for="{{ inputId }}" text="{{ label }}" :required="required" :helpText="labelHelpText" />
+    {% endif %}
+
+    <div class="tw:relative tw:inline-block">
+        <div class="{{ trigger.apply({state: state}) }} {{ width }}{{ disabled ? ' tw:cursor-not-allowed tw:opacity-60' : '' }}">
+            <twig:Common:Icon name="clock" class="tw:w-4 tw:h-4 tw:text-body-subtle" style="" />
+            <input
+                type="text"
+                inputmode="numeric"
+                maxlength="5"
+                id="{{ inputId }}"
+                {% if name %}name="{{ name }}"{% endif %}
+                value="{{ value }}"
+                placeholder="{{ placeholder }}"
+                {% if required %}required{% endif %}
+                {% if disabled %}disabled{% endif %}
+                autocomplete="off"
+                data-action="focus->time-picker#open input->time-picker#handleInput keydown.enter->time-picker#confirm blur->time-picker#handleBlur"
+                data-time-picker-target="input"
+                class="{{ triggerText.apply({state: state}) }} tw:bg-transparent tw:border-none tw:outline-none tw:p-0 tw:w-full tw:min-w-0"
+            >
+            {% if not disabled %}
+                <twig:Common:Icon name="chevron-down" class="tw:w-3 tw:h-3 tw:text-body-subtle tw:cursor-pointer" style="" data-action="click->time-picker#toggle" />
+            {% else %}
+                <twig:Common:Icon name="chevron-down" class="tw:w-3 tw:h-3 tw:text-body-subtle" style="" />
+            {% endif %}
+        </div>
+
+        <twig:Ds:DropdownPanel width="tw:w-32" align="tw:left-0 tw:mt-2" data-time-picker-target="panel">
+            <div class="tw:flex tw:flex-wrap tw:justify-center tw:content-start tw:gap-2 tw:touch-none tw:px-4 tw:py-2" data-time-picker-target="grid"></div>
+        </twig:Ds:DropdownPanel>
+    </div>
+
+    {% if helperText %}
+        <p class="{{ helper.apply({state: state}) }}">{{ helperText }}</p>
+    {% endif %}
+</div>

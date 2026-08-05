@@ -1,0 +1,120 @@
+{% set size = size|default('medium') %} {# @options small, medium, large #}
+{% set state = state|default('primary') %} {# @options primary, success, danger #}
+{% set label = label|default(null) %}
+{% set labelHelpText = labelHelpText|default(null) %}
+{% set helperText = helperText|default(null) %}
+{% set placeholder = placeholder|default(null) %}
+{% set name = name|default(null) %}
+{% set value = value|default(null) %}
+{% set options = options|default([]) %} {# [{value, label, attr?: {data-foo: 'bar'}}] — attr is passed through to the native <option> only, for legacy JS reading choice_attr (e.g. data-locked-date, data-template) #}
+{% set required = (required|default(false)) in [true, 'true', '1', 1] %}
+{% set disabled = (disabled|default(false)) in [true, 'true', '1', 1] %}
+{% set inputId = id|default('select-' ~ random(99999)) %}
+
+{% set selectedOption = null %}
+{% for opt in options %}
+    {% if value is not null and value == opt.value %}
+        {% set selectedOption = opt %}
+    {% endif %}
+{% endfor %}
+
+{% set trigger = html_cva(
+    base: 'tw:flex tw:items-center tw:justify-between tw:gap-2 tw:w-full tw:box-border tw:border tw:rounded-xl tw:shadow-xs tw:outline-none tw:text-start tw:focus-visible:ring-2 tw:focus-visible:ring-offset-0',
+    variants: {
+        size: {
+            small: 'tw:px-2.5 tw:py-2 tw:text-sm',
+            medium: 'tw:px-3 tw:py-2.5 tw:text-sm',
+            large: 'tw:px-3.5 tw:py-3 tw:text-base',
+        },
+        state: {
+            primary: 'tw:bg-neutral-primary tw:border-default-medium tw:text-heading tw:focus-visible:ring-brand-medium tw:focus-visible:border-brand',
+            success: 'tw:bg-success-soft tw:border-success-subtle tw:text-fg-success tw:focus-visible:ring-success-subtle tw:focus-visible:border-success',
+            danger: 'tw:bg-danger-soft tw:border-danger-subtle tw:text-fg-danger tw:focus-visible:ring-danger-medium tw:focus-visible:border-danger',
+        },
+    },
+    default_variant: {
+        size: 'medium',
+        state: 'primary',
+    },
+) %}
+
+{% set helper = html_cva(
+    base: 'tw:text-xs',
+    variants: {
+        state: {
+            primary: 'tw:text-body',
+            success: 'tw:text-fg-success',
+            danger: 'tw:text-fg-danger',
+        },
+    },
+    default_variant: {
+        state: 'primary',
+    },
+) %}
+
+<div class="tw:flex tw:flex-col tw:gap-1.5 tw:w-full">
+    {% if label %}
+        <twig:Ds:Label for="{{ inputId }}" text="{{ label }}" :required="required" :helpText="labelHelpText" />
+    {% endif %}
+
+    <div class="tw:relative tw:w-full" {{ stimulus_controller('dropdown', {closeOnAction: true})|stimulus_controller('select') }}>
+        <select
+            id="{{ inputId }}-native"
+            {% if name %}name="{{ name }}"{% endif %}
+            {% if required %}required{% endif %}
+            {% if disabled %}disabled{% endif %}
+            class="tw:sr-only"
+            data-select-target="input"
+            tabindex="-1"
+        >
+            {% if placeholder %}
+                <option value="" {{ (value is null or value == '') ? 'selected' : '' }} disabled>{{ placeholder }}</option>
+            {% endif %}
+            {% for opt in options %}
+                <option
+                    value="{{ opt.value }}"
+                    {{ (value is not null and value == opt.value) ? 'selected' : '' }}
+                    {% for attrKey, attrVal in opt.attr|default({}) %}{{ attrKey }}="{{ attrVal }}" {% endfor %}
+                >{{ opt.label }}</option>
+            {% endfor %}
+        </select>
+
+        <button
+            type="button"
+            id="{{ inputId }}"
+            aria-haspopup="listbox"
+            aria-controls="{{ inputId }}-listbox"
+            aria-expanded="false"
+            {% if disabled %}disabled{% endif %}
+            data-action="dropdown#toggle"
+            data-select-target="trigger"
+            data-dropdown-target="trigger"
+            class="{{ trigger.apply({size: size, state: state}) }}{{ disabled ? ' tw:cursor-not-allowed tw:opacity-60' : '' }}"
+        >
+            <span data-select-target="label" class="tw:truncate{{ selectedOption is null ? ' tw:text-body-subtle' : '' }}">{{ selectedOption ? selectedOption.label : (placeholder ?? '') }}</span>
+            <twig:Common:Icon name="chevron-down" class="tw:w-3 tw:h-3 tw:text-body-subtle tw:shrink-0" style="" />
+        </button>
+
+        <twig:Ds:DropdownPanel id="{{ inputId }}-listbox" role="listbox" width="tw:w-full" align="tw:left-0 tw:mt-1" data-dropdown-target="panel">
+            {% for opt in options %}
+                <button
+                    type="button"
+                    role="option"
+                    aria-selected="{{ (value is not null and value == opt.value) ? 'true' : 'false' }}"
+                    data-select-target="option"
+                    data-value="{{ opt.value }}"
+                    data-label="{{ opt.label }}"
+                    data-action="click->select#choose"
+                    class="tw:flex tw:items-center tw:justify-between tw:gap-2 tw:w-full tw:px-3 tw:py-1.5 tw:text-sm tw:text-start tw:text-heading tw:hover:bg-neutral-tertiary"
+                >
+                    <span class="tw:truncate">{{ opt.label }}</span>
+                    <twig:Common:Icon name="check" class="tw:w-3 tw:h-3 tw:text-brand{{ (value is not null and value == opt.value) ? '' : ' tw:invisible' }}" style="" data-select-target="checkIcon" />
+                </button>
+            {% endfor %}
+        </twig:Ds:DropdownPanel>
+    </div>
+
+    {% if helperText %}
+        <p class="{{ helper.apply({state: state}) }}">{{ helperText }}</p>
+    {% endif %}
+</div>
