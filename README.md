@@ -8,10 +8,10 @@ Il s'agit d'une extraction de la partie Design System d'une application métier 
 
 Ce dépôt rassemble les principaux éléments techniques du Design System développés dans le cadre du projet, notamment :
 
-les composants Symfony UX Twig Components ;
-les Design Tokens définis avec Tailwind CSS ;
-la configuration Storybook utilisée pour documenter les composants ;
-la documentation technique et les conventions du Design System.
+- les composants Symfony UX Twig Components ;
+- les Design Tokens définis avec Tailwind CSS ;
+- la configuration Storybook utilisée pour documenter les composants ;
+- la documentation technique et les conventions du Design System.
 
 ### Structure du dépôt
 
@@ -51,7 +51,7 @@ Les éléments suivants ne sont volontairement pas présents dans ce dépôt :
 - contrôleurs, services et entités Symfony ;
 - base de données ;
 - contrôleurs Stimulus propres à l'application ;
-- configuration complète du projet (Webpack, package.json, Docker, etc.) ;
+- configuration complète du projet ;
 - ressources internes et données confidentielles.
 
 ### Limites
